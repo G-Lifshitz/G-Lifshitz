@@ -1,6 +1,7 @@
 """Draws ../banner.svg. Usage: python3 banner.py <folder with vt323.ttf and golos.ttf>"""
-import random, sys
+import base64, io, random, sys
 from pathlib import Path
+from PIL import Image
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
@@ -46,7 +47,7 @@ RUG = f'<g transform="scale({K:.5f})">{rug.paths(1, "r", .09)}</g>'
 # ---------------------------------------------------------------- the channels
 X, Y, SW, SH = 716, 124, 288, 214  # the screen
 CX, CY = X + SW / 2, Y + SH / 2
-LOOP, N = 25, 5
+LOOP, N = 20, 4
 random.seed(7)
 
 
@@ -92,37 +93,15 @@ risk = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#fff"/><rect x
 <path class="ink late" pathLength="1" d="M{X + 34} {Y + 134}C{X + 90} {Y + 112} {X + 208} {Y + 116} {X + 210} {Y + 148}S{X + 60} {Y + 182} {X + 22} {Y + 158}S{X + 60} {Y + 124} {X + 130} {Y + 122}" fill="none" stroke="#b97a12" stroke-width="3" stroke-linecap="round"/>
 {text(VT, "3 REALISERISK", X + 21, Y + 39, 28, "#fff")}'''
 
+# KortPlay's website preview. If a viewer blocks embedded images, the drawn court shows instead.
+shot = Image.open(Path(__file__).parent / "kortplay-tv.jpg").resize((SW * 3, SH * 3), 1)
+buf = io.BytesIO()
+shot.save(buf, "JPEG", quality=82, optimize=True)
 court = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#0b1f3a"/>
-<g fill="none" stroke="#dfe9f7" stroke-width="3"><rect x="{X + 40}" y="{Y + 62}" width="208" height="116" fill="#2a5fc4"/><path d="M{X + 78} {Y + 62}v116M{X + 210} {Y + 62}v116M{X + 78} {Y + 120}h132"/></g>
-<path d="M{CX} {Y + 54}v132" stroke="#fff" stroke-width="5" stroke-dasharray="3 3"/>
-<g class="padl"><rect x="{X + 50}" y="{Y + 100}" width="11" height="36" rx="5" fill="#fff"/></g>
-<g class="padr"><rect x="{X + 227}" y="{Y + 100}" width="11" height="36" rx="5" fill="#fff"/></g>
-<g class="ballx"><g class="bally"><circle cx="{X + 70}" cy="{Y + 118}" r="8" fill="#9be22d"/></g></g>{osd(4, "KORTPLAY")}'''
+<g fill="none" stroke="#dfe9f7" stroke-width="3"><rect x="{X + 40}" y="{Y + 62}" width="208" height="116" fill="#2a5fc4"/><path d="M{X + 78} {Y + 62}v116M{X + 210} {Y + 62}v116M{X + 78} {Y + 120}h132M{CX} {Y + 54}v132"/></g>
+<image x="{X}" y="{Y}" width="{SW}" height="{SH}" href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}"/>{osd(4, "KORTPLAY")}'''
 
-CAT = [
-    ".k...k..........",
-    ".kk.kk..........",
-    ".kkkkk........k.",
-    ".kykyk.........k",
-    ".kkpkk.........k",
-    "..kkkkkkkkk...k.",
-    "..kkkkkkkkkkkk..",
-    "..kkkkkkkkkkk...",
-    "..kkkkkkkkkk....",
-    "..kk.kk.kk.kk...",
-]
-def pix(art, x, y, s, pal):
-    return "".join(f'<rect x="{x + i * s}" y="{y + j * s}" width="{s + .3}" height="{s + .3}" fill="{pal[c]}"/>'
-                   for j, r in enumerate(art) for i, c in enumerate(r) if c != ".")
-bricks = "".join(f'<rect x="{X + c * 36 - (r % 2) * 18}" y="{Y + r * 18}" width="33" height="15" fill="{random.choice(["#3a2b4a", "#40304f", "#352743"])}"/>' for r in range(9) for c in range(9))
-devo = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#2b2038"/>{bricks}
-<rect x="{X}" y="{Y + 160}" width="{SW}" height="60" fill="#5b3a30"/><rect x="{X}" y="{Y + 160}" width="{SW}" height="6" fill="#7b5140"/>
-<rect x="{X + 168}" y="{Y + 84}" width="84" height="66" fill="#cfc3a4"/><rect x="{X + 176}" y="{Y + 92}" width="68" height="46" fill="#123c3a"/><rect x="{X + 192}" y="{Y + 150}" width="36" height="10" fill="#a99c7d"/>
-<g class="code" fill="#5fe0bd"><rect x="{X + 182}" y="{Y + 98}" width="34" height="4"/><rect x="{X + 188}" y="{Y + 107}" width="44" height="4"/><rect x="{X + 188}" y="{Y + 116}" width="26" height="4"/><rect x="{X + 182}" y="{Y + 125}" width="18" height="4"/></g>
-{pix(CAT, X + 44, Y + 100, 6, {"k": "#e7994c", "y": "#1d1526", "p": "#f7cfa5"})}
-<g class="meow"><rect x="{X + 78}" y="{Y + 62}" width="66" height="28" fill="#fff"/><path d="M{X + 88} {Y + 90}h10l-10 9z" fill="#fff"/>{text(VT, "MEOW", X + 111, Y + 84, 26, "#1d1526", "middle")}</g>{osd(5, "DEVOLUTION")}'''
-
-channels = "".join(f'<g class="ch c{i + 1}">{c}</g>' for i, c in enumerate([hello, kudzu, risk, court, devo]))
+channels = "".join(f'<g class="ch c{i + 1}">{c}</g>' for i, c in enumerate([hello, kudzu, risk, court]))
 
 snow = {c: [] for c in ("#e9f5ee", "#6f7d76", "#1a211e")}
 for y in range(Y - 8, Y + SH + 60, 4):
@@ -148,13 +127,9 @@ css = f'''
 .leaf{{animation:l0 {LOOP}s ease-out infinite}}{"".join(f".l{j}{{animation-name:l{j}}}@keyframes l{j}{{0%,{3 + j * 1.8:g}%{{transform:scale(0)}}{5.4 + j * 1.8:g}%{{transform:scale(1.15)}}{6.4 + j * 1.8:g}%,100%{{transform:scale(1)}}}}" for j in range(5))}
 .ink{{stroke-dasharray:1;animation:ink {LOOP}s ease-in-out infinite}}.late{{animation-name:late}}
 @keyframes ink{{0%,2%{{stroke-dashoffset:1}}7%,100%{{stroke-dashoffset:0}}}}@keyframes late{{0%,8%{{stroke-dashoffset:1}}13%,100%{{stroke-dashoffset:0}}}}
-.ballx{{animation:bx 1s linear infinite alternate}}.bally{{animation:by 1.7s ease-in-out infinite alternate}}
-@keyframes bx{{to{{transform:translateX(148px)}}}}@keyframes by{{0%{{transform:translateY(-32px)}}100%{{transform:translateY(32px)}}}}
-.padl,.padr{{animation:by 1.7s ease-in-out infinite alternate}}
-.code rect{{animation:blink 1.3s step-end infinite}}.meow{{animation:meow 2.5s step-end infinite}}@keyframes meow{{0%{{opacity:0}}30%{{opacity:1}}85%{{opacity:0}}}}
 .steam path{{stroke-dasharray:26 90;animation:steam 5s linear infinite}}.steam path+path{{animation-delay:-2.4s}}
 @keyframes steam{{0%{{stroke-dashoffset:26;opacity:0}}30%{{opacity:.55}}100%{{stroke-dashoffset:-90;opacity:0}}}}
-@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.meow{{opacity:1}}}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 '''
 
 # ---------------------------------------------------------------- the tea
@@ -176,7 +151,7 @@ vents = "".join(f'<rect x="{700 + i * 9}" y="92" width="4" height="7" rx="1"/>' 
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-labelledby="t d">
 <title id="t">Georgy Lifshits</title>
-<desc id="d">The name Georgy Lifshits woven into a red rug. In front of it, an old beige TV on a wooden table flips through five channels: a hello, Kudzu, RealiseRisk, KortPlay and Devolution. A glass of tea steams beside it.</desc>
+<desc id="d">The name Georgy Lifshits woven into a red rug. In front of it, an old beige TV on a wooden table flips through four channels: a hello, Kudzu, RealiseRisk and KortPlay. A glass of tea steams beside it.</desc>
 <style>{css}</style>
 <defs>
 <linearGradient id="mint" x2="0" y2="1"><stop stop-color="#a5f0cd"/><stop offset="1" stop-color="#6fceA6"/></linearGradient>

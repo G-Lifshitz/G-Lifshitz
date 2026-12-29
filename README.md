@@ -19,13 +19,12 @@ Marks the claims in an article, image or video like an editor with a red pen, th
 <br><br><sub>Python, FastAPI, React Native, Chrome extension</sub>
 </td>
 </tr>
+<tr>
+<td colspan="2">
+<a href="https://kortplay.com"><img src="kortplay.jpg" width="100%" alt="KortPlay on a laptop, showing tournaments, and on a phone, showing the home screen"></a>
+<h4><a href="https://kortplay.com">KortPlay</a></h4>
+Padel in Georgia, in one app: book a court, find a match, track your level. Built in a team.
+<br><br><sub>React Native, Expo, Supabase</sub>
+</td>
+</tr>
 </table>
-
-### Also showing
-
-| Project | What it is | My part |
-|---|---|---|
-| **[KortPlay](https://kortplay.com)** | Padel in Georgia, in one app: book a court, find a match, track your level | Built in a team |
-| **[Devolution](https://github.com/Kiril-P/devolution)** | An idle game about a one-person software studio with a cat | I built the catalog API and the editor |
-| **[Unmasking the Board](https://github.com/Kiril-P/chess-anomaly-detection)** | Which chess players deserve a closer look, from 500,000 Lichess games | I did the baselines, tuning and learning curves |
-| **[Cyberroadmap](https://github.com/G-Lifshitz/cybersec-roadmap)** | Plan a security career and log the study hours | All of it: two Flask services on Azure |
