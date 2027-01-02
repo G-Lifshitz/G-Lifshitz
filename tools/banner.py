@@ -57,8 +57,8 @@ def osd(n, name, fill="#9dffcf"):
 
 
 hello = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="url(#mint)"/>
-{text(VT, "come in,", X + 44, CY + 8, 56, "#0c3b2c")}{text(VT, "the tea is hot", X + 44, CY + 42, 34, "#0c3b2c")}
-<rect class="blink" x="{X + 236}" y="{CY + 24}" width="12" height="20" fill="#0c3b2c"/>'''
+{text(VT, "hi, I'm Georgy", X + 32, CY + 2, 40, "#0c3b2c")}{text(VT, "I make apps", X + 32, CY + 36, 34, "#0c3b2c")}
+<rect class="blink" x="{X + 186}" y="{CY + 18}" width="12" height="20" fill="#0c3b2c"/>'''
 
 leaf = "M0 0C-9 -3 -11 -13 0 -21C11 -13 9 -3 0 0z"
 vines = [
