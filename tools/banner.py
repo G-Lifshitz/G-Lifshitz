@@ -47,13 +47,13 @@ RUG = f'<g transform="scale({K:.5f})">{rug.paths(1, "r", .09)}</g>'
 # ---------------------------------------------------------------- the channels
 X, Y, SW, SH = 716, 124, 288, 214  # the screen
 CX, CY = X + SW / 2, Y + SH / 2
-LOOP, N = 20, 4
+LOOP, N = 30, 6
 random.seed(7)
 
 
-def osd(n, name):
+def osd(n, name, fill="#9dffcf"):
     sh = text(VT, f"{n} {name}", X + 23, Y + 41, 28, "#06140e")
-    return sh + text(VT, f"{n} {name}", X + 21, Y + 39, 28, "#9dffcf")
+    return sh + text(VT, f"{n} {name}", X + 21, Y + 39, 28, fill)
 
 
 hello = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="url(#mint)"/>
@@ -90,17 +90,24 @@ risk = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#fff"/><rect x
 {text(GO, "This tea cures", X + 30, Y + 104, 30, "#14110f")}{text(GO, "everything!", X + 30, Y + 158, 30, "#14110f")}
 <path class="ink" pathLength="1" d="{wave(X + 30, Y + 114, 214)}" fill="none" stroke="#d9141f" stroke-width="3"/>
 <path class="ink late" pathLength="1" d="M{X + 34} {Y + 134}C{X + 90} {Y + 112} {X + 208} {Y + 116} {X + 210} {Y + 148}S{X + 60} {Y + 182} {X + 22} {Y + 158}S{X + 60} {Y + 124} {X + 130} {Y + 122}" fill="none" stroke="#b97a12" stroke-width="3" stroke-linecap="round"/>
-{text(VT, "2 REALISERISK", X + 21, Y + 39, 28, "#fff")}'''
+{text(VT, "3 REALISERISK", X + 21, Y + 39, 28, "#fff")}'''
 
-# KortPlay's website preview. If a viewer blocks embedded images, the drawn court shows instead.
-shot = Image.open(Path(__file__).parent / "kortplay-tv.jpg").resize((SW * 3, SH * 3), 1)
-buf = io.BytesIO()
-shot.save(buf, "JPEG", quality=82, optimize=True)
+
+def picture(name, k, quality):
+    """A screenshot from this folder, `k` pixels to the point. What's drawn under it shows if a viewer blocks embedded images."""
+    buf = io.BytesIO()
+    Image.open(Path(__file__).parent / name).resize((SW * k, SH * k), 1).save(buf, "JPEG", quality=quality, optimize=True)
+    return f'<image x="{X}" y="{Y}" width="{SW}" height="{SH}" href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}"/>'
+
+
+plus = f'<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#2c4048"/>{picture("kudzu-plus-tv.jpg", 2, 80)}{osd(2, "KUDZU PLUS")}'
+lords = f'<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#d9ab5e"/>{picture("lords-tv.jpg", 2, 78)}{osd(5, "LORDS AND LIARS", "#fff")}'
+
 court = f'''<rect x="{X}" y="{Y}" width="{SW}" height="{SH}" fill="#0b1f3a"/>
 <g fill="none" stroke="#dfe9f7" stroke-width="3"><rect x="{X + 40}" y="{Y + 62}" width="208" height="116" fill="#2a5fc4"/><path d="M{X + 78} {Y + 62}v116M{X + 210} {Y + 62}v116M{X + 78} {Y + 120}h132M{CX} {Y + 54}v132"/></g>
-<image x="{X}" y="{Y}" width="{SW}" height="{SH}" href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}"/>{osd(3, "KORTPLAY")}'''
+{picture("kortplay-tv.jpg", 3, 82)}{osd(4, "KORTPLAY")}'''
 
-channels = "".join(f'<g class="ch c{i + 1}">{c}</g>' for i, c in enumerate([hello, kudzu, risk, court]))
+channels = "".join(f'<g class="ch c{i + 1}">{c}</g>' for i, c in enumerate([hello, kudzu, plus, risk, court, lords]))
 
 snow = {c: [] for c in ("#e9f5ee", "#6f7d76", "#1a211e")}
 for y in range(Y - 8, Y + SH + 60, 4):
@@ -150,7 +157,7 @@ vents = "".join(f'<rect x="{700 + i * 9}" y="92" width="4" height="7" rx="1"/>' 
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img" aria-labelledby="t d">
 <title id="t">Georgy Lifshits</title>
-<desc id="d">The name Georgy Lifshits woven into a red rug. In front of it, an old beige TV on a wooden table flips through four channels: a hello, Kudzu, RealiseRisk and KortPlay. A glass of tea steams beside it.</desc>
+<desc id="d">The name Georgy Lifshits woven into a red rug. In front of it, an old beige TV on a wooden table flips through six channels: a hello, Kudzu, Kudzu Plus, RealiseRisk, KortPlay and Lords and Liars. A glass of tea steams beside it.</desc>
 <style>{css}</style>
 <defs>
 <linearGradient id="mint" x2="0" y2="1"><stop stop-color="#a5f0cd"/><stop offset="1" stop-color="#6fceA6"/></linearGradient>
